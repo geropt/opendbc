@@ -99,6 +99,9 @@ legend = ["LAT_ACCEL_FACTOR", "MAX_LAT_ACCEL_MEASURED", "FRICTION"]
 "KIA_K7_2017" = [2.2, 2.2, 0.1]
 "JEEP_CHEROKEE_5TH_GEN" = [1.5, 1.5, 0.15]
 "ALFA_ROMEO_STELVIO_1ST_GEN" = [1.9, 1.9, 0.11]
+# TODO: placeholder, inherited from the Stelvio. leomonde landed on [1.0-1.1, 1.0-1.1, 0.17-0.18]
+# for the Renegade, which is closer in size to the Compass. Tune from real routes.
+"JEEP_COMPASS_MP" = [1.1, 1.1, 0.18]
 
 # Dashcam or fallback configured as ideal car
 "MOCK" = [10.0, 10, 0.0]

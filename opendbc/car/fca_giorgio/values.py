@@ -61,6 +61,15 @@ class CAR(Platforms):
     FcaGiorgioCarSpecs(mass=1660, wheelbase=2.82),
   )
 
+  # Fiat SCCS Wide, same family as the Jeep Renegade that jyoung8607 reported "almost works"
+  # on this port. Not yet verified against a real capture.
+  # TODO: mass is a placeholder for a 2025 EU Compass, confirm against the car's papers
+  # TODO: steerRatio inherits the Stelvio default of 14.2, measure with measure_steering_accuracy.py
+  JEEP_COMPASS_MP = FcaGiorgioPlatformConfig(
+    [FcaGiorgioCarDocs("Jeep Compass 2022-25")],
+    FcaGiorgioCarSpecs(mass=1560, wheelbase=2.636),
+  )
+
 
 FW_QUERY_CONFIG = FwQueryConfig(
   requests=[

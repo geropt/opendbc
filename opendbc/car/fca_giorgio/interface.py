@@ -14,6 +14,13 @@ class CarInterface(CarInterfaceBase):
     ret.brand = "fca_giorgio"
     ret.radarUnavailable = True
 
+    # Capture phase: load the car so panda gets a real safety mode and opens the harness
+    # relay (which separates bus 0 from bus 2), but never let openpilot engage. The safety
+    # tx_hook in this port still ends in an unconditional `tx = true`, so engaging would
+    # mean steering with no torque limits enforced at all.
+    # Remove this only after the safety checks are actually running.
+    ret.dashcamOnly = True
+
     # Set global parameters
 
     ret.safetyConfigs = [get_safety_config(structs.CarParams.SafetyModel.fcaGiorgio)]

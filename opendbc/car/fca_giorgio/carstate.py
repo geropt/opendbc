@@ -60,9 +60,29 @@ class CarState(CarStateBase):
 
   @staticmethod
   def get_can_parsers(CP):
+    # Rates marked (?) are estimates and must be confirmed against a capture from the car.
+    # A wrong rate here shows up as "<MSG> TIMED OUT" from opendbc/can/parser.cc.
+    # Confirmed rates come from the rx_checks in opendbc/safety/modes/fca_giorgio.h.
+    pt_messages = [
+      ("ABS_1", 100),      # confirmed: wheel speeds
+      ("ABS_2", 100),      # (?) yaw rate
+      ("ABS_3", 100),      # confirmed: brake pedal switch
+      ("ABS_4", 50),       # (?) brake pressure
+      ("EPS_1", 100),      # (?) steering angle and rate
+      ("EPS_2", 50),       # (?) driver torque, LKA fault
+      ("EPS_3", 100),      # confirmed: EPS torque
+      ("ENGINE_1", 50),    # (?) rpm, accel pedal, reverse
+      ("ACC_1", 12),       # confirmed: cruise status and set speed
+      ("BCM_1", 10),       # (?) turn stalks
+    ]
 
-    # manually configure some optional and variable-rate/edge-triggered messages
-    pt_messages, cam_messages = [], []
+    # Stock camera output. Not consumed by carstate yet, but parsing it during the capture
+    # phase is how we see what the factory FFCM actually sends on LKA_COMMAND.
+    cam_messages = [
+      ("LKA_COMMAND", 100),  # (?) matches STEER_STEP = 1
+      ("LKA_HUD_1", 2),      # (?) matches HUD_1_STEP = 50
+      ("LKA_HUD_2", 4),      # (?) matches HUD_2_STEP = 25
+    ]
 
     return {
       Bus.pt: CANParser(DBC[CP.carFingerprint][Bus.pt], pt_messages, CanBus(CP).pt),
