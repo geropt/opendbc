@@ -37,7 +37,9 @@ class CarState(CarStateBase):
     # TODO: unsure if this is accel pedal or engine throttle
     # ret.gas = pt_cp.vl["ENGINE_1"]["ACCEL_PEDAL"]
     # ret.gasPressed = ret.gas > 0
-    ret.brake = pt_cp.vl["ABS_4"]["BRAKE_PRESSURE"]
+    # CarState.brake was dropped from the schema, only brakePressed remains and no other
+    # port sets an analog value. ABS_4.BRAKE_PRESSURE is still parsed and available if a
+    # future need shows up.
     ret.brakePressed = bool(pt_cp.vl["ABS_3"]["BRAKE_PEDAL_SWITCH"])
     #ret.parkingBrake = TODO
 
