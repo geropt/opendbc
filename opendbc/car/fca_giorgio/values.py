@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 
-from opendbc.car import Bus, CanBusBase, CarSpecs, DbcDict, PlatformConfig, Platforms
+from opendbc.car import Bus, CanBusBase, CarSpecs, DbcDict, PlatformConfig, Platforms, uds
 from opendbc.car.structs import CarParams
 from opendbc.car.docs_definitions import CarHarness, CarDocs, CarParts
-from opendbc.car.fw_query_definitions import FwQueryConfig, Request, StdQueries
+from opendbc.car.fw_query_definitions import FwQueryConfig, Request, StdQueries, p16
 
 Ecu = CarParams.Ecu
 
@@ -71,14 +71,37 @@ class CAR(Platforms):
   )
 
 
+# Stellantis DID 0xF132 returns a clean Mopar part number, same identifier the Chrysler port
+# uses. Confirmed against a 2025 Jeep Compass (route ea7f763f76efcb45|00000001--a6e2a45da7):
+# eps and srs answer on bus 0, combinationMeter on bus 1. Addressing is 29 bit physical
+# (0x18DA<target>F1); opendbc/car/uds.py derives the response address by flipping the last
+# two bytes, so no rx_offset override is needed. Same approach as the Honda port.
+FCA_GIORGIO_VERSION_REQUEST = bytes([uds.SERVICE_TYPE.READ_DATA_BY_IDENTIFIER]) + p16(0xf132)
+FCA_GIORGIO_VERSION_RESPONSE = bytes([uds.SERVICE_TYPE.READ_DATA_BY_IDENTIFIER + 0x40]) + p16(0xf132)
+
 FW_QUERY_CONFIG = FwQueryConfig(
   requests=[
-    # TODO: Placeholder implementation only
     Request(
-      [StdQueries.MANUFACTURER_SOFTWARE_VERSION_REQUEST],
-      [StdQueries.MANUFACTURER_SOFTWARE_VERSION_RESPONSE],
-      whitelist_ecus=[Ecu.engine],
+      [FCA_GIORGIO_VERSION_REQUEST],
+      [FCA_GIORGIO_VERSION_RESPONSE],
+      # engine is kept for the Stelvio's existing placeholder entry
+      whitelist_ecus=[Ecu.eps, Ecu.srs, Ecu.combinationMeter, Ecu.engine],
       bus=0,
+    ),
+    Request(
+      [FCA_GIORGIO_VERSION_REQUEST],
+      [FCA_GIORGIO_VERSION_RESPONSE],
+      whitelist_ecus=[Ecu.combinationMeter],
+      bus=1,
+    ),
+    # 0xF181 and 0xF112 also answer on this platform but return binary blobs rather than a
+    # part number. Logged for data collection, not used to fingerprint.
+    Request(
+      [StdQueries.UDS_VERSION_REQUEST],
+      [StdQueries.UDS_VERSION_RESPONSE],
+      whitelist_ecus=[Ecu.eps, Ecu.combinationMeter],
+      bus=0,
+      logging=True,
     ),
   ],
 )
