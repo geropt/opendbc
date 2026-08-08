@@ -5,6 +5,21 @@ from opendbc.car.interfaces import CarControllerBase
 from opendbc.car.fca_giorgio import fca_giorgiocan
 from opendbc.car.fca_giorgio.values import CanBus, CarControllerParams
 
+# Capture phase for the Jeep Compass MP port.
+#
+# The port needs a real safety model so panda opens the harness relay and bus 0 stops being
+# a mirror of bus 2 (see interface.py). That means the car cannot be marked dashcamOnly, so
+# openpilot will consider itself able to control. Emitting nothing is what keeps that safe:
+# the safety tx_hook in this port still ends in an unconditional `tx = true`, so no torque
+# limit is actually enforced, and steering messages have not been verified against this car.
+#
+# While this is on, expect the stock LaneSense to fault once the relay opens: panda stops
+# forwarding LKA_COMMAND, LKA_HUD_1 and LKA_HUD_2 from the camera and nothing replaces them.
+# Stock ACC and everything else keep being forwarded normally.
+#
+# Turn this off only once the safety checks run and the steering messages are confirmed.
+CAPTURE_MODE = True
+
 
 class CarController(CarControllerBase):
   def __init__(self, dbc_names, CP):
@@ -19,6 +34,10 @@ class CarController(CarControllerBase):
   def update(self, CC, CS, now_nanos):
     actuators = CC.actuators
     can_sends = []
+
+    if CAPTURE_MODE:
+      self.frame += 1
+      return actuators.as_builder(), []
 
     # **** Steering Controls ************************************************ #
 

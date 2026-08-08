@@ -14,12 +14,18 @@ class CarInterface(CarInterfaceBase):
     ret.brand = "fca_giorgio"
     ret.radarUnavailable = True
 
-    # Capture phase: load the car so panda gets a real safety mode and opens the harness
-    # relay (which separates bus 0 from bus 2), but never let openpilot engage. The safety
-    # tx_hook in this port still ends in an unconditional `tx = true`, so engaging would
-    # mean steering with no torque limits enforced at all.
-    # Remove this only after the safety checks are actually running.
-    ret.dashcamOnly = True
+    # Capture phase, see CAPTURE_MODE in carcontroller.py.
+    #
+    # dashcamOnly cannot be used here. openpilot/selfdrive/car/card.py:113-118 turns it into
+    # CP.passive, which replaces our safetyConfigs with SafetyModel.noOutput, and panda keeps
+    # the harness relay closed under noOutput. Bus 0 and bus 2 then stay bridged, which is
+    # exactly what we need to avoid: we cannot tell camera traffic from car traffic.
+    # Confirmed on route ea7f763f76efcb45|00000000--e741528c12.
+    #
+    # So the car is left non-dashcam in order to get the real fcaGiorgio safety model and an
+    # open relay, and CAPTURE_MODE makes the controller emit zero CAN frames instead. Nothing
+    # is transmitted, so the unfinished tx_hook cannot matter.
+    ret.dashcamOnly = False
 
     # Set global parameters
 
