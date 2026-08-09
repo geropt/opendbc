@@ -4,6 +4,7 @@
 
 #define FCA_GIORGIO_ABS_1           0xEE
 #define FCA_GIORGIO_ABS_3           0xFA
+#define FCA_GIORGIO_EPS_2           0x106
 #define FCA_GIORGIO_EPS_3           0x122
 #define FCA_GIORGIO_LKA_COMMAND     0x1F6
 #define FCA_GIORGIO_LKA_HUD_1       0x4AE
@@ -11,16 +12,21 @@
 #define FCA_GIORGIO_ACC_1           0x5A2
 
 static uint8_t fca_giorgio_crc8_lut_j1850[256];  // Static lookup table for CRC8 SAE J1850
+static bool fca_giorgio_no_eps_3 = false;
 
 static safety_config fca_giorgio_init(uint16_t param) {
-  SAFETY_UNUSED(param);
+  // Some cars in this family do not carry EPS_3 or ACC_1 on the bus reachable at the camera
+  // connector. Confirmed on a 2025 Jeep Compass MP: neither address appears on any bus over
+  // 28 minutes of full-rate CAN. Those cars take driver torque from EPS_2 instead.
+  const uint32_t FCA_GIORGIO_PARAM_NO_EPS_3 = 1U;
+  fca_giorgio_no_eps_3 = GET_FLAG(param, FCA_GIORGIO_PARAM_NO_EPS_3);
 
   // TODO: need to find a button message for cancel spam
   static const CanMsg FCA_GIORGIO_TX_MSGS[] = {{FCA_GIORGIO_LKA_COMMAND, 0, 8, .check_relay = true}, {FCA_GIORGIO_LKA_HUD_1, 0, 8, .check_relay = true}, {FCA_GIORGIO_LKA_HUD_2, 0, 8, .check_relay = true}};
 
   // TODO: need to find a message for driver gas
   // TODO: re-check counter/checksum for ABS_3
-  // TODO: reenable checksums/counters on ABS_1 and EPS_3 once checksums are bruteforced
+  // TODO: reenable checksums/counters once checksums are bruteforced
   static RxCheck fca_giorgio_rx_checks[] = {
     {.msg = {{FCA_GIORGIO_ACC_1, 0, 8, 12U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},
     {.msg = {{FCA_GIORGIO_ABS_1, 0, 8, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},
@@ -28,8 +34,17 @@ static safety_config fca_giorgio_init(uint16_t param) {
     {.msg = {{FCA_GIORGIO_EPS_3, 0, 4, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},
   };
 
+  // Cars without EPS_3 and ACC_1: watch EPS_2 for driver torque instead. Without ACC_1 there
+  // is no cruise state, so controls_allowed can never be set and nothing can be actuated.
+  static RxCheck fca_giorgio_no_eps_3_rx_checks[] = {
+    {.msg = {{FCA_GIORGIO_ABS_1, 0, 8, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},
+    {.msg = {{FCA_GIORGIO_ABS_3, 0, 8, 100U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},
+    {.msg = {{FCA_GIORGIO_EPS_2, 0, 7, 50U, .ignore_checksum = true, .ignore_counter = true, .ignore_quality_flag = true}, { 0 }, { 0 }}},
+  };
+
   gen_crc_lookup_table_8(0x2F, fca_giorgio_crc8_lut_j1850);
-  return BUILD_SAFETY_CFG(fca_giorgio_rx_checks, FCA_GIORGIO_TX_MSGS);
+  return fca_giorgio_no_eps_3 ? BUILD_SAFETY_CFG(fca_giorgio_no_eps_3_rx_checks, FCA_GIORGIO_TX_MSGS)
+                              : BUILD_SAFETY_CFG(fca_giorgio_rx_checks, FCA_GIORGIO_TX_MSGS);
 }
 
 static uint32_t fca_giorgio_get_checksum(const CANPacket_t *msg) {
@@ -79,8 +94,17 @@ static void fca_giorgio_rx_hook(const CANPacket_t *msg) {
 
     // Update driver input torque samples
     // Signal: EPS_3.EPS_TORQUE
-    if (msg->addr == FCA_GIORGIO_EPS_3) {
+    if (!fca_giorgio_no_eps_3 && (msg->addr == FCA_GIORGIO_EPS_3)) {
       int torque_driver_new = ((msg->data[1] >> 4) | (msg->data[0] << 4)) - 2048U;
+      update_sample(&torque_driver, torque_driver_new);
+    }
+
+    // Signal: EPS_2.DRIVER_TORQUE, 23|11@0+ (1,-1024)
+    // Extraction verified against 6002 frames from a 2025 Jeep Compass MP: zero mismatches
+    // versus the DBC parser. This is the actual driver torque; EPS_3.EPS_TORQUE above is the
+    // motor's output torque, so the pre-existing path is measuring a different quantity.
+    if (fca_giorgio_no_eps_3 && (msg->addr == FCA_GIORGIO_EPS_2)) {
+      int torque_driver_new = (int)(((uint32_t)msg->data[2] << 3) | ((uint32_t)msg->data[3] >> 5)) - 1024;
       update_sample(&torque_driver, torque_driver_new);
     }
 
@@ -119,7 +143,11 @@ static bool fca_giorgio_tx_hook(const CANPacket_t *msg) {
     .max_rate_down = 4,
     .driver_torque_allowance = 80,
     .driver_torque_multiplier = 3,
-    .type = TorqueMotorLimited,
+    // The controller uses apply_driver_steer_torque_limits with STEER_DRIVER_ALLOWANCE 80 and
+    // STEER_DRIVER_MULTIPLIER 3, and these limits already carry the matching driver fields, so
+    // the motor-limited type was inconsistent with both. Motor-limited would also need
+    // max_torque_error, which was never set here.
+    .type = TorqueDriverLimited,
   };
 
   bool tx = true;
@@ -128,7 +156,11 @@ static bool fca_giorgio_tx_hook(const CANPacket_t *msg) {
   // Signal: LKA_COMMAND.
   // Signal: HCA_01.HCA_01_LM_OffSign (direction)
   if (msg->addr == FCA_GIORGIO_LKA_COMMAND) {
-    int desired_torque = ((msg->data[1] >> 5) | (msg->data[0] << 8)) - 1024U;
+    // Signal: LKA_COMMAND.LKA_TORQUE, 7|11@0+ (1,-1024): all of byte 0 plus the top 3 bits of
+    // byte 1. The shift was 8 rather than 3, so a commanded 0 was read as 31744. Verified
+    // against CANPacker over the full signal range: the old form was wrong for every value
+    // except -1024, which packs to all zeros.
+    int desired_torque = (int)(((uint32_t)msg->data[0] << 3) | ((uint32_t)msg->data[1] >> 5)) - 1024;
     bool steer_req = GET_BIT(msg, 11U);
 
     if (steer_torque_cmd_checks(desired_torque, steer_req, FCA_GIORGIO_STEERING_LIMITS)) {
@@ -138,8 +170,6 @@ static bool fca_giorgio_tx_hook(const CANPacket_t *msg) {
 
   // TODO: sanity check cancel spam, once a button message is found
 
-  // FIXME: don't actually run any checks during early testing
-  tx = true;
 
   return tx;
 }

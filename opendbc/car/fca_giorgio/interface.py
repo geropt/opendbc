@@ -2,7 +2,7 @@ from opendbc.car import get_safety_config, structs
 from opendbc.car.interfaces import CarInterfaceBase
 from opendbc.car.fca_giorgio.carcontroller import CarController
 from opendbc.car.fca_giorgio.carstate import CarState
-from opendbc.car.fca_giorgio.values import CAR
+from opendbc.car.fca_giorgio.values import CAR, FcaGiorgioSafetyFlags
 
 
 class CarInterface(CarInterfaceBase):
@@ -30,6 +30,8 @@ class CarInterface(CarInterfaceBase):
     # Set global parameters
 
     ret.safetyConfigs = [get_safety_config(structs.CarParams.SafetyModel.fcaGiorgio)]
+    if candidate == CAR.JEEP_COMPASS_MP:
+      ret.safetyConfigs[0].safetyParam |= FcaGiorgioSafetyFlags.NO_EPS_3.value
 
     # Global lateral tuning defaults, can be overridden per-vehicle
 

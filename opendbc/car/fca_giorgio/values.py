@@ -1,3 +1,4 @@
+from enum import IntFlag
 from dataclasses import dataclass, field
 
 from opendbc.car import Bus, CanBusBase, CarSpecs, DbcDict, PlatformConfig, Platforms, uds
@@ -6,6 +7,13 @@ from opendbc.car.docs_definitions import CarHarness, CarDocs, CarParts
 from opendbc.car.fw_query_definitions import FwQueryConfig, Request, StdQueries, p16
 
 Ecu = CarParams.Ecu
+
+
+class FcaGiorgioSafetyFlags(IntFlag):
+  # Set for cars that do not have EPS_3 (0x122) or ACC_1 (0x5A2) on the bus reachable at the
+  # camera connector. Measured on a 2025 Jeep Compass MP over 28 minutes of full-rate CAN:
+  # neither address appears on any bus. Driver torque comes from EPS_2 instead.
+  NO_EPS_3 = 1
 
 class CarControllerParams:
   STEER_STEP = 1

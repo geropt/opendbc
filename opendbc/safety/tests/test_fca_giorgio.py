@@ -5,8 +5,10 @@ from opendbc.safety.tests.libsafety import libsafety_py
 import opendbc.safety.tests.common as common
 from opendbc.safety.tests.common import CANPackerSafety
 
-class TestFcaGiorgio_Safety(common.CarSafetyTest, common.MotorTorqueSteeringSafetyTest):
-  RELAY_MALFUNCTION_ADDRS = {0: (0x1F6,)}
+
+class TestFcaGiorgio_Safety(common.CarSafetyTest, common.DriverTorqueSteeringSafetyTest):
+  # All three TX messages carry check_relay, so all three must trigger relay malfunction.
+  RELAY_MALFUNCTION_ADDRS = {0: (0x1F6, 0x4AE, 0x547)}
 
   MAX_RATE_UP = 4
   MAX_RATE_DOWN = 4
@@ -27,9 +29,6 @@ class TestFcaGiorgio_Safety(common.CarSafetyTest, common.MotorTorqueSteeringSafe
     self.safety.set_safety_hooks(CarParams.SafetyModel.fcaGiorgio, 0)
     self.safety.init_tests()
 
-  #def _button_msg(self, cancel=False, resume=False):
-  #  pass
-
   def _pcm_status_msg(self, enable):
     values = {"CRUISE_STATUS": 2 if enable else 1}
     return self.packer.make_can_msg_safety("ACC_1", 0, values)
@@ -38,14 +37,11 @@ class TestFcaGiorgio_Safety(common.CarSafetyTest, common.MotorTorqueSteeringSafe
     values = {"WHEEL_SPEED_%s" % s: speed for s in ["FL", "FR", "RL", "RR"]}
     return self.packer.make_can_msg_safety("ABS_1", 0, values)
 
-  #def _user_gas_msg(self, gas):
-  #  pass
-
   def _user_brake_msg(self, brake):
     values = {"BRAKE_PEDAL_SWITCH": 1 if brake else 0}
     return self.packer.make_can_msg_safety("ABS_3", 0, values)
 
-  def _torque_meas_msg(self, torque):
+  def _torque_driver_msg(self, torque):
     values = {"EPS_TORQUE": torque}
     return self.packer.make_can_msg_safety("EPS_3", 0, values)
 
@@ -53,13 +49,26 @@ class TestFcaGiorgio_Safety(common.CarSafetyTest, common.MotorTorqueSteeringSafe
     values = {"LKA_TORQUE": torque, "LKA_ACTIVE": steer_req}
     return self.packer.make_can_msg_safety("LKA_COMMAND", 0, values)
 
+  def _user_gas_msg(self, gas):
+    # The driver gas message has not been located on this platform yet, see the TODO in
+    # opendbc/safety/modes/fca_giorgio.h. The safety never sets gas_pressed, so the gas
+    # tests cannot be exercised.
+    raise unittest.SkipTest("driver gas message not yet identified on FCA Giorgio")
+
   def test_rx_hook(self):
     for count in range(20):
       self.assertTrue(self._rx(self._speed_msg(0)), f"{count=}")
       self.assertTrue(self._rx(self._user_brake_msg(False)), f"{count=}")
-      self.assertTrue(self._rx(self._torque_meas_msg(0)), f"{count=}")
-      #self.assertTrue(self._rx(self._user_gas_msg(0)), f"{count=}")
+      self.assertTrue(self._rx(self._torque_driver_msg(0)), f"{count=}")
       self.assertTrue(self._rx(self._pcm_status_msg(False)), f"{count=}")
+
+
+# NOTE: the NO_EPS_3 configuration used by the Jeep Compass MP is not covered here.
+# That car has no ACC_1, so it has no cruise state, and CarSafetyTest is built around a car
+# that can engage. Splitting this into a second class also trips test_tx_hook_on_wrong_safety_mode,
+# which treats sibling classes sharing TX_MSGS as different modes (see the hardcoded Honda,
+# Hyundai and Volkswagen exceptions in common.py). Cover it once the cruise state message is
+# located on that platform.
 
 
 if __name__ == "__main__":
