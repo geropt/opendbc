@@ -14,6 +14,9 @@ BO_ 222 EPS_1: 6 EPS
  SG_ COUNTER : 35|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 47|8@0+ (1,0) [0|255] "" XXX
 
+BO_ 224 SPEED_LIMIT_INFO: 4 XXX
+ SG_ SPEED_LIMIT : 7|8@0+ (1,0) [0|255] "km/h" XXX
+
 BO_ 228 NEW_MSG_E4: 6 XXX
  SG_ NEW_SIGNAL_1 : 13|1@0+ (1,0) [0|1] "" XXX
 
@@ -158,8 +161,20 @@ BO_ 762 NEW_MSG_2FA: 3 XXX
 
 BO_ 766 CAM_UNKNOWN_1: 4 CAMERA
 
+BO_ 896 CAM_SPEED_LIMIT: 8 CAMERA
+ SG_ SPEED_LIMIT : 7|8@0+ (1.25,0) [0|318] "km/h" XXX
+ SG_ NEW_SIGNAL_1 : 15|8@0+ (1,0) [0|255] "" XXX
+ SG_ NEW_SIGNAL_2 : 31|8@0+ (1,0) [0|255] "" XXX
+
 BO_ 900 NEW_MSG_384: 8 XXX
  SG_ NEW_SIGNAL_1 : 19|3@0+ (1,0) [0|7] "" XXX
+
+BO_ 963 CRUISE_BUTTONS: 4 XXX
+ SG_ BUTTON_BIT_2 : 2|1@0+ (1,0) [0|1] "" XXX
+ SG_ BUTTON_BIT_3 : 3|1@0+ (1,0) [0|1] "" XXX
+ SG_ BUTTON_BIT_4 : 4|1@0+ (1,0) [0|1] "" XXX
+ SG_ BUTTON_BIT_6 : 6|1@0+ (1,0) [0|1] "" XXX
+ SG_ BUTTON_BIT_7 : 7|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 1040 NEW_MSG_410: 8 XXX
  SG_ NEW_SIGNAL_3 : 7|8@0+ (1,0) [0|255] "" XXX
@@ -240,4 +255,8 @@ CM_ SG_ 284 VEHICLE_SPEED "scale estimated";
 CM_ SG_ 502 HAPTIC_WARN_1 "correlates with steering wheel haptic";
 CM_ SG_ 502 HAPTIC_WARN_2 "correlates with steering wheel haptic";
 CM_ BO_ 1198 "Definite LKA activity, probably contains lane-line recognition and lane departure signals, indicator of LKA vs TJA, perhaps indicator of active assist in map-permitted areas";
+CM_ BO_ 224 "Traffic sign recognition output. Same value as CAM_SPEED_LIMIT but scaled 1:1 in km/h. Decoded on a 2025 Jeep Compass MP, route ea7f763f76efcb45|00000006--6345618177: transitions to 40, 60, 90, 100, 120 and 130 km/h at the exact same timestamps as 896, ratio 1.25 constant. Bytes 1-3 stayed zero throughout";
+CM_ BO_ 896 "Camera traffic sign recognition. Byte 0 carries the recognized speed limit at 1.25 km/h per bit, i.e. the same value as SPEED_LIMIT_INFO scaled by 0.8. Verified against a cluster photo showing a 60 km/h sign while this read 60";
+CM_ BO_ 963 "Cruise control buttons. Sits at 0 and raises a single bit of byte 0 for 0.4-0.5 s per press. Five distinct bits seen on a 2025 Jeep Compass MP over a 28 minute route; bit 7 fired at the moment the driver reported engaging ACC. Bit to button mapping not yet established";
+CM_ SG_ 963 BUTTON_BIT_7 "pressed when the driver engaged ACC, so likely ON/OFF or SET";
 VAL_ 262 LKA_STATUS 0 "standby" 1 "lka_active";
