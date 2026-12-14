@@ -153,6 +153,9 @@ BO_ 502 LKA_COMMAND: 8 CAMERA
 BO_ 508 NEW_MSG_1FC: 8 XXX
  SG_ NEW_SIGNAL_1 : 6|1@0+ (1,0) [0|1] "" XXX
 
+BO_ 551 COMPASS_CRUISE_STATUS: 8 XXX
+ SG_ CRUISE_STATE_RAW : 15|4@0+ (1,0) [0|15] "" XXX
+
 BO_ 601 NEW_MSG_259: 8 XXX
  SG_ NEW_SIGNAL_1 : 47|8@0+ (1,0) [0|255] "" XXX
 
@@ -169,12 +172,12 @@ BO_ 896 CAM_SPEED_LIMIT: 8 CAMERA
 BO_ 900 NEW_MSG_384: 8 XXX
  SG_ NEW_SIGNAL_1 : 19|3@0+ (1,0) [0|7] "" XXX
 
-BO_ 963 CRUISE_BUTTONS: 4 XXX
- SG_ BUTTON_BIT_2 : 2|1@0+ (1,0) [0|1] "" XXX
- SG_ BUTTON_BIT_3 : 3|1@0+ (1,0) [0|1] "" XXX
- SG_ BUTTON_BIT_4 : 4|1@0+ (1,0) [0|1] "" XXX
- SG_ BUTTON_BIT_6 : 6|1@0+ (1,0) [0|1] "" XXX
- SG_ BUTTON_BIT_7 : 7|1@0+ (1,0) [0|1] "" XXX
+BO_ 963 UNKNOWN_3C3: 4 XXX
+ SG_ BIT_2 : 2|1@0+ (1,0) [0|1] "" XXX
+ SG_ BIT_3 : 3|1@0+ (1,0) [0|1] "" XXX
+ SG_ BIT_4 : 4|1@0+ (1,0) [0|1] "" XXX
+ SG_ BIT_6 : 6|1@0+ (1,0) [0|1] "" XXX
+ SG_ BIT_7 : 7|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 1040 NEW_MSG_410: 8 XXX
  SG_ NEW_SIGNAL_3 : 7|8@0+ (1,0) [0|255] "" XXX
@@ -233,6 +236,11 @@ BO_ 1442 ACC_1: 8 RADAR
 BO_ 1458 CAM_UNKNOWN_5: 4 CAMERA
  SG_ NEW_SIGNAL_1 : 5|1@0+ (1,0) [0|1] "" XXX
 
+BO_ 1488 COMPASS_CRUISE_DISPLAY: 8 XXX
+ SG_ SET_SPEED_KPH : 7|8@0+ (1,0) [0|255] "km/h" XXX
+ SG_ SET_SPEED_MPH : 15|8@0+ (1,0) [0|255] "mph" XXX
+ SG_ DISPLAY_STATE_RAW : 23|8@0+ (1,0) [0|255] "" XXX
+
 BO_ 1854 BCM_1: 4 BCM
  SG_ RIGHT_TURN_STALK : 16|1@0+ (1,0) [0|1] "" XXX
  SG_ LEFT_TURN_STALK : 17|1@0+ (1,0) [0|1] "" XXX
@@ -257,6 +265,7 @@ CM_ SG_ 502 HAPTIC_WARN_2 "correlates with steering wheel haptic";
 CM_ BO_ 1198 "Definite LKA activity, probably contains lane-line recognition and lane departure signals, indicator of LKA vs TJA, perhaps indicator of active assist in map-permitted areas";
 CM_ BO_ 224 "Traffic sign recognition output. Same value as CAM_SPEED_LIMIT but scaled 1:1 in km/h. Decoded on a 2025 Jeep Compass MP, route ea7f763f76efcb45|00000006--6345618177: transitions to 40, 60, 90, 100, 120 and 130 km/h at the exact same timestamps as 896, ratio 1.25 constant. Bytes 1-3 stayed zero throughout";
 CM_ BO_ 896 "Camera traffic sign recognition. Byte 0 carries the recognized speed limit at 1.25 km/h per bit, i.e. the same value as SPEED_LIMIT_INFO scaled by 0.8. Verified against a cluster photo showing a 60 km/h sign while this read 60";
-CM_ BO_ 963 "Cruise control buttons. Sits at 0 and raises a single bit of byte 0 for 0.4-0.5 s per press. Five distinct bits seen on a 2025 Jeep Compass MP over a 28 minute route; bit 7 fired at the moment the driver reported engaging ACC. Bit to button mapping not yet established";
-CM_ SG_ 963 BUTTON_BIT_7 "pressed when the driver engaged ACC, so likely ON/OFF or SET";
+CM_ BO_ 551 "Compass MP bus 0 at 50 Hz. Observed states 0, 1, 2 and transient 4. State 2 coincides with active cruise display codes 96 and 160. For log analysis only";
+CM_ BO_ 1488 "Compass MP bus 0. Display updates at about 1 Hz and on changes. A stored speed can persist after cancellation";
+CM_ BO_ 963 "Compass MP bus 1. Unidentified bits. Bit 2 persisted for over 11 minutes while stationary and bit 7 was absent at cruise engagement";
 VAL_ 262 LKA_STATUS 0 "standby" 1 "lka_active";

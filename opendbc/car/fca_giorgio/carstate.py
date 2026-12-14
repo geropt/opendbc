@@ -1,7 +1,7 @@
 from opendbc.can.parser import CANParser
 from opendbc.car import Bus, structs
 from opendbc.car.interfaces import CarStateBase
-from opendbc.car.fca_giorgio.values import DBC, CanBus, CarControllerParams
+from opendbc.car.fca_giorgio.values import CAR, DBC, CanBus, CarControllerParams
 
 
 GearShifter = structs.CarState.GearShifter
@@ -22,6 +22,7 @@ class CarState(CarStateBase):
       pt_cp.vl["ABS_1"]["WHEEL_SPEED_FR"],
       pt_cp.vl["ABS_1"]["WHEEL_SPEED_RL"],
       pt_cp.vl["ABS_1"]["WHEEL_SPEED_RR"],
+      unit=1,  # ABS_1 is already in m/s
     )
     ret.standstill = ret.vEgoRaw == 0
 
@@ -50,10 +51,8 @@ class CarState(CarStateBase):
     else:
       ret.gearShifter = GearShifter.drive
 
-    # ACC_1 (0x5A2) is absent from all three buses on the Compass. Measured over 14881 frames
-    # where a 12 Hz message should have left ~38 samples. Without it there is no cruise state,
-    # so openpilot can never consider itself engageable, which is correct for the capture
-    # phase. Finding where this lives is the open question for this port.
+    # Keep engagement disabled during capture. COMPASS_CRUISE_STATUS and
+    # COMPASS_CRUISE_DISPLAY are for offline analysis pending independent validation.
     ret.cruiseState.available = False
     ret.cruiseState.enabled = False
     ret.cruiseState.speed = 0.
@@ -68,30 +67,22 @@ class CarState(CarStateBase):
 
   @staticmethod
   def get_can_parsers(CP):
-    # Rates marked (?) are estimates and must be confirmed against a capture from the car.
-    # A wrong rate here shows up as "<MSG> TIMED OUT" from opendbc/can/parser.cc.
-    # Confirmed rates come from the rx_checks in opendbc/safety/modes/fca_giorgio.h.
-    # Only messages actually observed on the Compass are listed. Declaring a message the car
-    # never sends leaves the CANParser permanently invalid: the first run on the car reported
-    # carState.canValid == False for exactly this reason.
-    #
-    # Absent on all three buses, measured over 14881 frames from routes
-    # ea7f763f76efcb45|00000001--a6e2a45da7 and |00000000--1d7f7d5256, where a 100 Hz message
-    # leaves ~315 samples: ABS_4 (0x107), EPS_3 (0x122), ACC_1 (0x5A2), LKA_COMMAND (0x1F6),
-    # LKA_HUD_1 (0x4AE). Add them back when the bus that carries them is found.
+    # Rates measured in Compass routes 6-8. Requiring absent messages such as
+    # EPS_3 or ACC_1 would keep canValid false.
+    compass = CP.carFingerprint == CAR.JEEP_COMPASS_MP
     pt_messages = [
       ("ABS_1", 100),      # confirmed present: wheel speeds
       ("ABS_2", 100),      # confirmed present: yaw rate
       ("ABS_3", 100),      # confirmed present: brake pedal switch
       ("EPS_1", 100),      # confirmed present: steering angle and rate
-      ("EPS_2", 50),       # confirmed present: driver torque, LKA fault
-      ("ENGINE_1", 50),    # confirmed present: rpm, accel pedal, reverse
-      ("BCM_1", 10),       # confirmed present: turn stalks
+      ("EPS_2", 100 if compass else 50),
+      ("ENGINE_1", 100 if compass else 50),
+      ("BCM_1", 4 if compass else 10),
     ]
 
     # LKA_HUD_2 is the only one of the camera's three LKA messages that shows up here.
     cam_messages = [
-      ("LKA_HUD_2", 4),    # (?) rate not yet measured
+      ("LKA_HUD_2", 4),
     ]
 
     return {
