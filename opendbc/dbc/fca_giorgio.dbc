@@ -136,6 +136,9 @@ BO_ 290 EPS_3: 4 EPS
  SG_ COUNTER : 19|4@0+ (1,0) [0|15] "" XXX
  SG_ CHECKSUM : 31|8@0+ (1,0) [0|255] "" XXX
 
+BO_ 496 COMPASS_DRIVER_DEMAND: 8 XXX
+ SG_ DEMAND_RAW : 7|11@0+ (1,0) [0|2047] "" XXX
+
 BO_ 501 NEW_MSG_1F5: 5 XXX
  SG_ NEW_SIGNAL_2 : 22|1@0+ (1,0) [0|1] "" XXX
  SG_ NEW_SIGNAL_3 : 27|4@0+ (1,0) [0|15] "" XXX
@@ -155,6 +158,8 @@ BO_ 508 NEW_MSG_1FC: 8 XXX
 
 BO_ 551 COMPASS_CRUISE_STATUS: 8 XXX
  SG_ CRUISE_STATE_RAW : 15|4@0+ (1,0) [0|15] "" XXX
+ SG_ EVENT_CODE_RAW : 23|8@0+ (1,0) [0|255] "" XXX
+ SG_ COUNTER_RAW : 51|4@0+ (1,0) [0|15] "" XXX
 
 BO_ 601 NEW_MSG_259: 8 XXX
  SG_ NEW_SIGNAL_1 : 47|8@0+ (1,0) [0|255] "" XXX
@@ -240,6 +245,7 @@ BO_ 1488 COMPASS_CRUISE_DISPLAY: 8 XXX
  SG_ SET_SPEED_KPH : 7|8@0+ (1,0) [0|255] "km/h" XXX
  SG_ SET_SPEED_MPH : 15|8@0+ (1,0) [0|255] "mph" XXX
  SG_ DISPLAY_STATE_RAW : 23|8@0+ (1,0) [0|255] "" XXX
+ SG_ ASSIST_FLAG_RAW : 24|1@0+ (1,0) [0|1] "" XXX
 
 BO_ 1854 BCM_1: 4 BCM
  SG_ RIGHT_TURN_STALK : 16|1@0+ (1,0) [0|1] "" XXX
@@ -263,9 +269,13 @@ CM_ SG_ 284 VEHICLE_SPEED "scale estimated";
 CM_ SG_ 502 HAPTIC_WARN_1 "correlates with steering wheel haptic";
 CM_ SG_ 502 HAPTIC_WARN_2 "correlates with steering wheel haptic";
 CM_ BO_ 1198 "Definite LKA activity, probably contains lane-line recognition and lane departure signals, indicator of LKA vs TJA, perhaps indicator of active assist in map-permitted areas";
-CM_ BO_ 224 "Traffic sign recognition output. Same value as CAM_SPEED_LIMIT but scaled 1:1 in km/h. Decoded on a 2025 Jeep Compass MP, route ea7f763f76efcb45|00000006--6345618177: transitions to 40, 60, 90, 100, 120 and 130 km/h at the exact same timestamps as 896, ratio 1.25 constant. Bytes 1-3 stayed zero throughout";
+CM_ BO_ 224 "Compass MP bus 0. All 30 speed limit changes from bus 2 CAM_SPEED_LIMIT in routes 6 and 8 appeared here about 10 to 40 ms later, with matching physical values";
+CM_ SG_ 496 DEMAND_RAW "Compass MP bus 0. Candidate driver demand, may be filtered. Pedal position and units unverified";
 CM_ BO_ 896 "Camera traffic sign recognition. Byte 0 carries the recognized speed limit at 1.25 km/h per bit, i.e. the same value as SPEED_LIMIT_INFO scaled by 0.8. Verified against a cluster photo showing a 60 km/h sign while this read 60";
 CM_ BO_ 551 "Compass MP bus 0 at 50 Hz. Observed states 0, 1, 2 and transient 4. State 2 coincides with active cruise display codes 96 and 160. For log analysis only";
+CM_ SG_ 551 EVENT_CODE_RAW "Code 0x54 starts near a rising edge of COMPASS_CRUISE_DISPLAY.ASSIST_FLAG_RAW. Function unconfirmed";
+CM_ SG_ 551 COUNTER_RAW "Near each bus 1 frame 0x202 the observed value matches twice its upper byte 6 nibble modulo 16";
 CM_ BO_ 1488 "Compass MP bus 0. Display updates at about 1 Hz and on changes. A stored speed can persist after cancellation";
+CM_ SG_ 1488 ASSIST_FLAG_RAW "Nine rising edges within 50 ms of event code 0x54 in Compass routes 6 and 8. Can outlast cruise. Do not infer active lane centering";
 CM_ BO_ 963 "Compass MP bus 1. Unidentified bits. Bit 2 persisted for over 11 minutes while stationary and bit 7 was absent at cruise engagement";
 VAL_ 262 LKA_STATUS 0 "standby" 1 "lka_active";

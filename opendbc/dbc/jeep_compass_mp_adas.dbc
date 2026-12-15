@@ -1,0 +1,126 @@
+BO_ 512 COMPASS_VISION_CYCLE: 8 XXX
+ SG_ COUNTER_RAW : 51|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 514 COMPASS_RADAR_CYCLE: 8 XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 544 COMPASS_LANE_LEFT: 8 XXX
+ SG_ HEADING_RAW : 3|12@0+ (1,-2048) [-2048|2047] "" XXX
+ SG_ OFFSET_RAW : 19|12@0+ (1,-2048) [-2048|2047] "" XXX
+ SG_ BYTE_4_RAW : 39|8@0+ (1,0) [0|255] "" XXX
+ SG_ COUNTER_RAW : 51|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 576 COMPASS_LANE_LEFT_AUX: 8 XXX
+ SG_ CURVE_CANDIDATE_RAW : 15|16@0+ (1,-32768) [-32768|32767] "" XXX
+ SG_ COUNTER_RAW : 51|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 608 COMPASS_LANE_RIGHT: 8 XXX
+ SG_ HEADING_RAW : 3|12@0+ (1,-2048) [-2048|2047] "" XXX
+ SG_ OFFSET_RAW : 19|12@0+ (1,-2048) [-2048|2047] "" XXX
+ SG_ BYTE_4_RAW : 39|8@0+ (1,0) [0|255] "" XXX
+ SG_ COUNTER_RAW : 51|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 640 COMPASS_LANE_RIGHT_AUX: 8 XXX
+ SG_ CURVE_CANDIDATE_RAW : 15|16@0+ (1,-32768) [-32768|32767] "" XXX
+ SG_ COUNTER_RAW : 51|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 674 COMPASS_RADAR_MOTION_1: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 676 COMPASS_RADAR_MOTION_2: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 678 COMPASS_RADAR_MOTION_3: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 680 COMPASS_RADAR_MOTION_4: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 682 COMPASS_RADAR_MOTION_5: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 684 COMPASS_RADAR_MOTION_6: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 686 COMPASS_RADAR_MOTION_7: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 688 COMPASS_RADAR_MOTION_8: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 690 COMPASS_RADAR_MOTION_9: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 692 COMPASS_RADAR_MOTION_10: 8 XXX
+ SG_ REL_SPEED_RAW : 17|10@0+ (1,-512) [-512|511] "" XXX
+ SG_ TRACK_ID_RAW : 39|6@0+ (1,0) [0|63] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 706 COMPASS_RADAR_POSITION_1: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 708 COMPASS_RADAR_POSITION_2: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 710 COMPASS_RADAR_POSITION_3: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 712 COMPASS_RADAR_POSITION_4: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 714 COMPASS_RADAR_POSITION_5: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 716 COMPASS_RADAR_POSITION_6: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 718 COMPASS_RADAR_POSITION_7: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 720 COMPASS_RADAR_POSITION_8: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 722 COMPASS_RADAR_POSITION_9: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 724 COMPASS_RADAR_POSITION_10: 8 XXX
+ SG_ DISTANCE_RAW : 35|12@0+ (1,0) [0|4095] "" XXX
+ SG_ COUNTER_RAW : 55|4@0+ (1,0) [0|15] "" XXX
+
+BO_ 1961 COMPASS_CRUISE_ECHO: 2 XXX
+ SG_ CRUISE_STATE_RAW : 7|8@0+ (1,0) [0|255] "" XXX
+
+CM_ BO_ 512 "Compass MP bus 1, passive analysis only. Vision group shares a low nibble counter at about 24.7 Hz. Physical units and sender unverified";
+CM_ BO_ 514 "Radar group at about 25 Hz. Pair motion and position by slot, counter and time within 30 ms. Slot assignment can change. Raw speed and range scales remain provisional";
+CM_ BO_ 544 "Candidate left boundary. Heading and offset are centered counts. Byte 4 was used as a nonzero sample filter, validity encoding unknown";
+CM_ BO_ 608 "Candidate right boundary. Heading and offset are centered counts. Byte 4 was used as a nonzero sample filter, validity encoding unknown";
+CM_ BO_ 576 "Candidate geometry only. Mean with right side correlated with steering angle in routes 4 and 6 but not 8";
+CM_ BO_ 640 "Candidate geometry only. Mean with left side correlated with steering angle in routes 4 and 6 but not 8";
+CM_ BO_ 1961 "Byte 0 follows bus 0 COMPASS_CRUISE_STATUS.CRUISE_STATE_RAW at about 10 Hz. Sender unconfirmed";

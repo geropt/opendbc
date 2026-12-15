@@ -69,13 +69,13 @@ class CAR(Platforms):
     FcaGiorgioCarSpecs(mass=1660, wheelbase=2.82),
   )
 
-  # Fiat SCCS Wide, same family as the Jeep Renegade that jyoung8607 reported "almost works"
-  # on this port. Not yet verified against a real capture.
+  # Compass MP bus 1 carries both vision and radar data. The ADAS DBC is for offline analysis.
   # TODO: mass is a placeholder for a 2025 EU Compass, confirm against the car's papers
   # TODO: steerRatio inherits the Stelvio default of 14.2, measure with measure_steering_accuracy.py
   JEEP_COMPASS_MP = FcaGiorgioPlatformConfig(
     [FcaGiorgioCarDocs("Jeep Compass 2022-25")],
     FcaGiorgioCarSpecs(mass=1560, wheelbase=2.636),
+    dbc_dict={Bus.pt: 'fca_giorgio', Bus.adas: 'jeep_compass_mp_adas'},
   )
 
 
